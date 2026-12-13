@@ -1,6 +1,6 @@
-# Mythology Rolodex
+# Mythstave
 
-[Open the studio](https://losova.github.io/mythology-rolodex/) · [Try a Medusa story prompt](https://losova.github.io/mythology-rolodex/?mode=story&pantheon=greek&figure=medusa&period=oceanic-renaissance&style=ink-wash)
+[Open the studio](https://losova.github.io/mythstave/) · [Try a Medusa story prompt](https://losova.github.io/mythstave/?mode=story&pantheon=greek&figure=medusa&period=oceanic-renaissance&style=ink-wash)
 
 A worldbuilding workspace for writers, animation students and concept artists. Start with four cards and finish with an illustrated brief, a cast, a scene outline and a printable story bible.
 
@@ -30,9 +30,13 @@ Share copies a link with built in card IDs and the reading voice. For custom car
 
 ## Development
 
-Use Node 24 and npm. Run `npm ci`, `npm run dev`, `npm test` and `npm run build`. Pages builds with `npm run build -- --base=/mythology-rolodex/` after the tests pass on main. The custom deck editor uses `#/admin` for static hosting.
+Use Node 24 and npm. Run `npm ci`, `npm run dev`, `npm test` and `npm run build`. Pages builds with `npm run build -- --base=/mythstave/` after the tests pass on main. The custom deck editor uses `#/admin` for static hosting.
 
 The React components live in `src/components`, the original decks in `src/data` and the world file format, validation and exports in `src/lib/worlds.js`.
+
+## License
+
+The [Mythstave Portfolio, Personal and Classroom License](LICENSE) allows private evaluation, personal writing, classroom use and sharing credited worksheets. Creators keep their rights in their original contributions. Software redistribution, resale, public hosting and paid client production require separate permission.
 
 ## Privacy and credits
 

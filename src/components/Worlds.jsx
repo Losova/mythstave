@@ -103,7 +103,7 @@ export function useWorlds() {
       alert("");
     } catch {
       alert(
-        "Choose a valid Rolodex world backup under 10 MB. Your projects are unchanged.",
+        "Choose a valid Mythstave world backup under 10 MB. Your projects are unchanged.",
       );
     }
   }
@@ -573,7 +573,7 @@ export function Editor({ w, save, back, warning }) {
           className={blank ? "paper blank" : "paper full"}
           key={String(blank)}
         >
-          <h1>{blank ? "Mythology Rolodex • Creative exercise" : w.title}</h1>
+          <h1>{blank ? "Mythstave • Creative exercise" : w.title}</h1>
           {sections(w, blank).map(([h, rows], i) => (
             <section key={i}>
               <h2>{h}</h2>

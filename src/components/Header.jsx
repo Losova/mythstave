@@ -3,7 +3,7 @@ export function Header({ page, go, count, saved, drawer, admin }) {
   return (
     <header className="row">
       <strong className="brand grow">
-        <Orbit size={28} /> Mythology Rolodex
+        <Orbit size={28} /> Mythstave
       </strong>
       <button aria-pressed={!page} onClick={() => go(false)}>
         <Shuffle size={16} />

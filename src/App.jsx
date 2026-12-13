@@ -246,6 +246,13 @@ export default function App() {
   const legal = (
     <nav className="legal" aria-label="Project information">
       <a
+        href={import.meta.env.BASE_URL + "license.txt"}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Use and licensing
+      </a>
+      <a
         href={import.meta.env.BASE_URL + "privacy.html"}
         target="_blank"
         rel="noreferrer"

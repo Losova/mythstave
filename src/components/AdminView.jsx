@@ -161,7 +161,7 @@ export function AdminView({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "mythology-rolodex-custom-decks.json";
+    link.download = "mythstave-custom-decks.json";
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -196,7 +196,7 @@ export function AdminView({
     <main className="admin-shell">
       <header className="admin-header">
         <div>
-          <p>Mythology Rolodex</p>
+          <p>Mythstave</p>
           <h1>Custom decks</h1>
         </div>
         <button

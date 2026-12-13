@@ -108,7 +108,7 @@ export function validate(w) {
   function check(ok) {
     if (!ok)
       throw Error(
-        "Invalid Rolodex world file. Choose a version 1 JSON backup.",
+        "Invalid Mythstave world file. Choose a version 1 JSON backup.",
       );
   }
   function strings(obj, keys) {

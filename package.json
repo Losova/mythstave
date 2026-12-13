@@ -1,7 +1,7 @@
 {
-  "name": "mythology-rolodex",
+  "name": "mythstave",
   "version": "0.2.0",
-  "description": "A browser-based mythology prompt generator for writers and artists.",
+  "description": "A worldbuilding studio for writers, artists and classrooms.",
   "private": true,
   "type": "module",
   "scripts": {
