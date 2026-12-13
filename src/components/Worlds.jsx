@@ -559,8 +559,10 @@ export function Editor({ w, save, back, warning }) {
             <Timer />
             <p>
               Trade work with a partner. Name one clear choice, ask one question
-              and suggest one revision. Use initials on shared devices.
-              Responses and critique are included in full exports.
+              and suggest one revision. Use fictional names and keep grades
+              and personal details out of the app. Anyone using this browser
+              profile can open saved work. Full exports include critiques and
+              responses. Blank worksheets include instructor notes.
             </p>
             <Fields group="class" obj={w} patch={patch} />
           </div>

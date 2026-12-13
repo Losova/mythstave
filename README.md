@@ -33,3 +33,9 @@ Share copies a link with built in card IDs and the reading voice. For custom car
 Use Node 24 and npm. Run `npm ci`, `npm run dev`, `npm test` and `npm run build`. Pages builds with `npm run build -- --base=/mythology-rolodex/` after the tests pass on main. The custom deck editor uses `#/admin` for static hosting.
 
 The React components live in `src/components`, the original decks in `src/data` and the world file format, validation and exports in `src/lib/worlds.js`.
+
+## Privacy and credits
+
+Read the [privacy and classroom guide](public/privacy.html) before working on a shared device. GitHub Pages logs visitor IP addresses. The app stores drafts locally. Avoid using student records or confidential work. Blank worksheets include instructor notes.
+
+[Third party software notices](public/notices.txt) cover bundled libraries. For corrections, permissions or privacy questions, [contact Duat Realm Studio](https://www.duatrealmstudio.com/contact).

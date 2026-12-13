@@ -416,3 +416,23 @@ blockquote {
     min-height: 110pt;
   }
 }
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 26px;
+  margin-top: 32px;
+  padding: 22px;
+  border-top: 1px solid #354345;
+  background: #10191c;
+  font-size: 14px;
+}
+.legal a {
+  color: #f2cb87;
+  text-underline-offset: 4px;
+}
+@media print {
+  .legal {
+    display: none;
+  }
+}

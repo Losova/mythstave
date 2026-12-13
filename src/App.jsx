@@ -243,6 +243,31 @@ export default function App() {
       reload. Export your work first.
     </p>
   );
+  const legal = (
+    <nav className="legal" aria-label="Project information">
+      <a
+        href={import.meta.env.BASE_URL + "privacy.html"}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Privacy and classroom use
+      </a>
+      <a
+        href={import.meta.env.BASE_URL + "notices.txt"}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Software notices
+      </a>
+      <a
+        href="https://www.duatrealmstudio.com/contact"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Rights and corrections
+      </a>
+    </nav>
+  );
   if (route === "admin") {
     return (
       <>
@@ -256,6 +281,7 @@ export default function App() {
           onImportEntries={importCustomEntries}
           navigate={navigate}
         />
+        {legal}
       </>
     );
   }
@@ -364,6 +390,7 @@ export default function App() {
         {promptText}
       </span>
 
+      {legal}
       <SavedPullDrawer
         isOpen={isDrawerOpen}
         savedPulls={savedPulls}
