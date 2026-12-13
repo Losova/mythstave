@@ -95,7 +95,7 @@
   padding: 15px;
   border: 1px solid rgba(201, 162, 75, 0.34);
   border-radius: 6px;
-  background: rgba(27, 42, 74, 0.74);
+  background: #fffdf6;
 }
 
 .saved-entry-topline {
@@ -196,4 +196,13 @@
   .saved-card-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.app-shell .saved-drawer .saved-entry button {
+  padding: 5px 7px;
+  font-size: 13px;
+  gap: 3px;
+}
+.saved-entry-topline {
+  flex-wrap: wrap;
 }

@@ -14,15 +14,42 @@ import { formatPromptText } from "../src/lib/prompts.js";
 
 const sampleDecks = {
   pantheon: [
-    { id: "norse", name: "Norse", region: "Northern Europe", shortNote: "World tree." },
-    { id: "yoruba", name: "Yoruba", region: "West Africa", shortNote: "Orisha and ritual." },
+    {
+      id: "norse",
+      name: "Norse",
+      region: "Northern Europe",
+      shortNote: "World tree.",
+    },
+    {
+      id: "yoruba",
+      name: "Yoruba",
+      region: "West Africa",
+      shortNote: "Orisha and ritual.",
+    },
   ],
   figure: [
-    { id: "loki", name: "Loki", trueOrigin: "Norse mythology", role: "Trickster", blurb: "Shapeshifter." },
-    { id: "anansi", name: "Anansi", trueOrigin: "Akan folklore", role: "Trickster spider", blurb: "Storyteller." },
+    {
+      id: "loki",
+      name: "Loki",
+      trueOrigin: "Norse mythology",
+      role: "Trickster",
+      blurb: "Shapeshifter.",
+    },
+    {
+      id: "anansi",
+      name: "Anansi",
+      trueOrigin: "Akan folklore",
+      role: "Trickster spider",
+      blurb: "Storyteller.",
+    },
   ],
   period: [
-    { id: "bronze-age", name: "Bronze Age", era: "3300-1200 BCE", blurb: "Palaces." },
+    {
+      id: "bronze-age",
+      name: "Bronze Age",
+      era: "3300-1200 BCE",
+      blurb: "Palaces.",
+    },
     { id: "jazz-age", name: "Jazz Age", era: "1920s", blurb: "Nightclubs." },
   ],
   style: [
@@ -39,7 +66,12 @@ test("drawCards respects locked decks while redrawing unlocked decks", () => {
     style: sampleDecks.style[0],
   };
 
-  const next = drawCards(sampleDecks, initial, { pantheon: true, style: true }, () => 0);
+  const next = drawCards(
+    sampleDecks,
+    initial,
+    { pantheon: true, style: true },
+    () => 0,
+  );
 
   assert.equal(next.pantheon.id, "norse");
   assert.equal(next.style.id, "ukiyo-e");
@@ -95,8 +127,18 @@ test("share URL round-trips through resolveCardsFromQuery", () => {
 test("parseImportedDecks validates JSON and skips duplicate IDs", () => {
   const payload = JSON.stringify({
     pantheons: [
-      { id: "norse", name: "Norse Duplicate", region: "North", shortNote: "Dup" },
-      { id: "inuit", name: "Inuit", region: "Arctic", shortNote: "Sea spirits." },
+      {
+        id: "norse",
+        name: "Norse Duplicate",
+        region: "North",
+        shortNote: "Dup",
+      },
+      {
+        id: "inuit",
+        name: "Inuit",
+        region: "Arctic",
+        shortNote: "Sea spirits.",
+      },
     ],
   });
 
@@ -124,4 +166,27 @@ test("formatPromptText supports all three reading voices without extra spaces", 
     assert.ok(text.includes("Art Deco"));
     assert.equal(text.includes("  "), false);
   }
+});
+
+test("every built in period gets a distinct fictional opening and keeps its source context", async () => {
+  const { readFileSync } = await import("node:fs");
+  const periods = JSON.parse(readFileSync("src/data/periods.json", "utf8"));
+  const { situations } = await import("../src/lib/prompts.js");
+  const openings = periods.map((period) => {
+    const cards = {
+      period,
+      figure: sampleDecks.figure[1],
+      pantheon: sampleDecks.pantheon[0],
+      style: sampleDecks.style[1],
+    };
+    const text = formatPromptText(cards, "story");
+    assert.ok(
+      text.includes("Akan folklore") &&
+        text.includes("Norse") &&
+        text.includes(period.name),
+    );
+    assert.ok(situations.has(period.id));
+    return text.split(" Write the scene")[0];
+  });
+  assert.equal(new Set(openings).size, periods.length);
 });

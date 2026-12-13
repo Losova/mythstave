@@ -3,6 +3,8 @@ import { DeckCard } from "./DeckCard.jsx";
 
 export function OracleStage({
   cards,
+  decks,
+  onPick,
   drawCounts,
   lockedDecks,
   onToggleLock,
@@ -14,6 +16,8 @@ export function OracleStage({
         <DeckCard
           key={meta.key}
           meta={meta}
+          deck={decks[meta.key]}
+          onPick={onPick}
           card={cards[meta.key]}
           drawCount={drawCounts[meta.key] || 0}
           orderIndex={index}

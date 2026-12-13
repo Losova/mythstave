@@ -1,9 +1,10 @@
 .admin-shell {
+  color-scheme: light;
   min-height: 100dvh;
   padding: clamp(20px, 4vw, 48px);
   overflow-x: hidden;
-  background: #f4f5f7;
-  color: #1c2430;
+  background: #f5f1e5;
+  color: #202c25;
   font-family: var(--font-body);
 }
 
@@ -20,7 +21,7 @@
 .admin-header p,
 .admin-panel-heading p {
   margin: 0 0 6px;
-  color: #667085;
+  color: #57584d;
   font-size: 0.78rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -30,7 +31,7 @@
 .admin-panel h2,
 .admin-added-group h3 {
   margin: 0;
-  color: #111827;
+  color: #193e35;
 }
 
 .admin-header h1 {
@@ -51,9 +52,9 @@
 .admin-panel {
   min-width: 0;
   padding: 22px;
-  border: 1px solid #d5d9e2;
-  border-radius: 8px;
-  background: #ffffff;
+  border: 1px solid #b9b49f;
+  border-radius: 2px;
+  background: #fffdf6;
   box-shadow: 0 18px 44px rgba(16, 24, 40, 0.08);
 }
 
@@ -85,7 +86,7 @@
 .admin-export {
   display: grid;
   gap: 7px;
-  color: #344054;
+  color: #243a30;
   font-size: 0.9rem;
   font-weight: 700;
 }
@@ -94,10 +95,10 @@
 .admin-panel input,
 .admin-panel textarea {
   width: 100%;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #111827;
+  border: 1px solid #ada995;
+  border-radius: 2px;
+  background: #fffdf6;
+  color: #193e35;
   font: 500 0.95rem/1.4 var(--font-body);
 }
 
@@ -129,7 +130,7 @@
 }
 
 .admin-fields small {
-  color: #667085;
+  color: #57584d;
   font-weight: 600;
 }
 
@@ -142,7 +143,7 @@
   justify-content: center;
   gap: 8px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 2px;
   cursor: pointer;
   font-weight: 800;
 }
@@ -157,14 +158,14 @@
 
 .admin-primary {
   padding: 0 16px;
-  background: #111827;
-  color: #ffffff;
+  background: #193e35;
+  color: #fffdf6;
 }
 
 .admin-secondary {
   padding: 0 14px;
-  border-color: #cbd5e1;
-  background: #ffffff;
+  border-color: #ada995;
+  background: #fffdf6;
   color: #1f2937;
 }
 
@@ -185,7 +186,7 @@
 .admin-message {
   margin: 14px 0 0;
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: 2px;
   background: #f0f9ff;
   color: #075985;
   font-weight: 700;
@@ -199,9 +200,9 @@
 .admin-import-box {
   margin-bottom: 18px;
   padding: 14px;
-  border: 1px solid #d5d9e2;
-  border-radius: 6px;
-  background: #f8fafc;
+  border: 1px solid #b9b49f;
+  border-radius: 2px;
+  background: #f5f1e5;
 }
 
 .admin-import-box textarea {
@@ -236,8 +237,8 @@
   height: 2em;
   place-items: center;
   border-radius: 50%;
-  background: #eef2ff;
-  color: #3730a3;
+  background: #f7e9d8;
+  color: #99371e;
   font-size: 0.76rem;
 }
 
@@ -256,20 +257,20 @@
   gap: 14px;
   padding: 11px;
   border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  background: #f9fafb;
+  border-radius: 2px;
+  background: #f5f1e5;
 }
 
 .admin-added-group code {
   display: block;
   margin-top: 3px;
-  color: #667085;
+  color: #57584d;
   font-size: 0.78rem;
 }
 
 .admin-empty {
   margin: 10px 0 0;
-  color: #667085;
+  color: #57584d;
 }
 
 .admin-export {
@@ -312,4 +313,10 @@
   .admin-panel {
     padding: 18px;
   }
+}
+
+.admin-shell :is(h1, h2, h3) {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
 }

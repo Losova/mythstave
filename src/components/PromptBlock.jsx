@@ -25,7 +25,11 @@ export function PromptBlock({
   onChangeMode,
 }) {
   const [copiedState, setCopiedState] = useState(null);
-  const segments = getPromptSegments(cards, promptMode);
+  const generated = getPromptSegments(cards, promptMode);
+  const segments =
+    generated.map((s) => s.text).join("") === promptText
+      ? generated
+      : [{ text: promptText }];
 
   useEffect(() => {
     if (!copiedState) {
@@ -48,7 +52,7 @@ export function PromptBlock({
     <section className="prompt-block" aria-labelledby="oracle-prompt-title">
       <div className="prompt-header">
         <div className="prompt-label">
-          <h2 id="oracle-prompt-title">The Reading</h2>
+          <h2 id="oracle-prompt-title">Writing prompt</h2>
         </div>
 
         <div className="prompt-controls">
@@ -109,10 +113,21 @@ export function PromptBlock({
           segment.strong ? (
             <strong key={idx}>{segment.text}</strong>
           ) : (
-            <span key={idx}>{segment.text}</span>
+            <span
+              className={segment.context ? "prompt-context" : undefined}
+              key={idx}
+            >
+              {segment.text}
+            </span>
           ),
         )}
       </p>
+      {shareUrl && segments !== generated && (
+        <p>
+          Share opens the same cards with the current wording. Use Copy to keep
+          this saved version.
+        </p>
+      )}
       {!shareUrl && (
         <p>
           Custom cards stay on this device. Copy the prompt or share a world

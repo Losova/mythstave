@@ -1,105 +1,243 @@
 .oracle-stage {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: clamp(10px, 1.45vw, 23px);
 }
-
 .tile {
-  --ink: #142e30;
-  --accent: #85d7c1;
-  background: linear-gradient(var(--ink), #0e171bd9), var(--ink);
-  border: 1px solid color-mix(in srgb, var(--accent) 52%, transparent);
-  padding: 12px 14px 24px;
-  border-radius: 15px;
-  text-align: center;
-  box-shadow: 0 10px 22px #0002;
+  --ink: #194940;
+  --accent: #ece0aa;
+  background: #fffdf5;
+  border: 1px solid #c8c2ae;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 0 #ded8c7;
 }
-.tile.t1 {
-  --ink: #3f2825;
-  --accent: #ffac80;
+.t1 {
+  --ink: #8b3728;
+  --accent: #ffe0af;
 }
-.tile.t2 {
-  --ink: #272745;
-  --accent: #bdb1ff;
+.t2 {
+  --ink: #293f60;
+  --accent: #efdfbb;
 }
-.tile.t3 {
-  --ink: #3f3421;
-  --accent: #f3cd80;
+.t3 {
+  --ink: #81501c;
+  --accent: #ffe6ae;
 }
 .tile.held {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
-.tile .row {
-  gap: 1px;
-}
-.app-shell .tile button {
-  padding: 7px;
-  min-height: 34px;
-  min-width: 34px;
+.folio {
+  padding: 14px 17px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  background: var(--ink);
   color: var(--accent);
+  font: 12px var(--font-mono);
 }
-.tile small {
-  white-space: pre;
-  color: var(--accent);
-  text-align: left;
-  margin-left: 5px;
-  letter-spacing: 0.11em;
+.tile .folio small {
+  color: inherit;
 }
 .tile .plate {
   width: 100%;
+  height: clamp(130px, 12.4vw, 185px);
   display: block;
   color: var(--accent);
-  margin: 0 auto 14px;
-  max-height: 148px;
+  background: var(--ink);
+  padding: 6px 0 0;
+  margin-bottom: 20px;
+  stroke-width: 1.3;
 }
-.tile h2 {
-  font-size: clamp(23px, 2.1vw, 31px);
+.tile .reveal {
+  flex: 1;
+}
+.app-shell .tile h2 {
+  font: normal clamp(22px, 2.05vw, 32px) / 1.09 var(--serif);
   text-wrap: balance;
+  margin: 0 6%;
+  letter-spacing: -0.035em;
 }
 .tile .sub {
-  font-size: 14px;
-  color: var(--accent);
-  margin: 6px auto 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 7px 6% 10px;
 }
-.tile p {
+.tile .reveal p {
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 0 6% 20px;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #d7d0be;
+  margin: 0 4%;
+  justify-content: space-between;
+}
+.app-shell .tools > button {
+  background: none;
+  font-size: 13px;
+  gap: 5px;
+  padding: 6px;
+  border: none;
+  color: var(--ink);
+  min-height: 46px;
+}
+.app-shell .tools > button:hover:enabled,
+.app-shell .tools > button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.reveal .plate {
+  animation: print-ink 200ms ease-out;
+}
+@keyframes print-ink {
+  from {
+    opacity: 0.75;
+  }
+}
+.index {
+  padding: 0;
+  width: min(560px, 94vw);
+  border: 1px solid #232620;
+  color: #222b23;
+  background: #fcf9ed;
+  max-height: 94dvh;
+}
+.index::backdrop {
+  background: #14271fc4;
+}
+.index section {
+  padding: clamp(14px, 3vw, 26px);
+}
+.index input {
+  margin: 16px 0 8px;
+}
+.index p {
   font-size: 14px;
-  text-wrap: pretty;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.results {
+  max-height: 50dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-top: 12px;
+}
+.app-shell .results button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  border: 0;
+  border-top: 1px solid #cdc8b7;
+  font-size: 14px;
+  font-weight: 400;
   line-height: 1.5;
 }
-.reveal {
-  animation: turn 0.35s ease-out;
+.results strong {
+  font: 22px var(--serif);
+  margin-right: 10px;
 }
-@keyframes turn {
-  from {
-    transform: translateY(5px);
-    opacity: 0.25;
+.results span {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 650;
+  margin-right: 10px;
+}
+.results span:after {
+  content: "";
+  display: block;
+}
+.results button:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 1090px) {
+  .app-shell .tools > button {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .tools button:last-child span {
+    display: none;
+  }
+  .tools > button:last-child {
+    min-width: 36px;
   }
 }
-@media (max-width: 970px) {
+@media (max-width: 930px) {
   .oracle-stage {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tile .plate {
+    height: 150px;
+  }
+  .tools button:last-child span {
+    display: inline;
+  }
+  .app-shell .tools > button {
+    font-size: 14px;
+    padding: 8px;
   }
 }
-@media (max-width: 560px) {
-  .tile {
-    padding: 6px 8px 14px;
+@media (max-width: 670px) {
+  .tools button:last-child span,
+  .tools button[aria-pressed] svg {
+    display: none;
   }
-  .tile small {
+  .app-shell .tools > button {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .tile .plate {
+    height: 25vw;
+    max-height: 133px;
+    margin-bottom: 13px;
+  }
+  .tile .folio {
+    padding: 9px 9px 0;
     font-size: 10px;
-    flex-basis: 100%;
   }
-  .tile .row {
-    justify-content: center;
+  .tile .folio small {
+    font-size: 10px;
+    letter-spacing: 0.075em;
   }
-  .tile h2 {
-    font-size: 20px;
-  }
-  .tile p,
   .tile .sub {
     font-size: 12px;
   }
+  .tile .reveal p {
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .app-shell .tile h2 {
+    font-size: 21px;
+  }
+  .tools {
+    margin: 0 3%;
+  }
+}
+@media (max-width: 420px) {
+  .tools .browse svg {
+    display: none;
+  }
+  .tile .folio span {
+    font-size: 9px;
+  }
+  .tile .folio {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 359px) {
+  .oracle-stage {
+    grid-template-columns: 1fr;
+  }
   .tile .plate {
-    margin-bottom: 6px;
+    height: 126px;
+  }
+  .tools button:last-child span,
+  .tools .browse svg {
+    display: inline;
   }
 }

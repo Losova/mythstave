@@ -8,7 +8,7 @@ A worldbuilding workspace for writers, animation students and concept artists. S
 
 ## Build your first world
 
-1. Draw from 35 pantheons, 153 figures, 35 periods and 35 visual styles. Lock cards to keep them through a shuffle. Switch between Omen, Story Hook and Visual Brief.
+1. Draw from 35 pantheons, 153 figures, 35 periods and 35 visual styles. Browse any deck by name or description. Choosing a card locks it through the next shuffles until you unlock it. Each built in setting has its own fictional opening scene. Switch between Omen, Story Hook and Visual Brief.
 2. Choose **Build a world** to capture the prompt. Name the world, explain what a rule costs and place the first scene. Or start with one of the three guided projects.
 3. Add characters and connect them with a verb. Write scenes, rearrange their order and keep drafts in the journal.
 4. Use **Sources** to separate the original account from invented details. Card summaries are starting points. The three guided figures include museum links. Check the source, cultural context and permissions before adapting a story.

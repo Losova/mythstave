@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Sparkles, Shuffle, Bookmark, ArrowRight } from "lucide-react";
+import { Shuffle, Bookmark, ArrowRight } from "lucide-react";
 import { createWorld, starters } from "./lib/worlds.js";
 import { useWorlds, LibraryView, Editor } from "./components/Worlds.jsx";
 import { DECK_KEYS, BASE_DECKS } from "./data/index.js";
@@ -77,9 +77,13 @@ export default function App() {
   );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
+  const [loaded, setLoaded] = useState(null);
   const promptText = useMemo(
-    () => formatPromptText(cards, promptMode),
-    [cards, promptMode],
+    () =>
+      loaded?.cards === cards && loaded.mode === promptMode
+        ? loaded.prompt
+        : formatPromptText(cards, promptMode),
+    [cards, promptMode, loaded],
   );
   const currentSignature = useMemo(() => makeSignature(cards), [cards]);
   const currentSaved = useMemo(
@@ -175,7 +179,14 @@ export default function App() {
       prompt: promptText,
     });
     setIsDrawerOpen(true);
-  }, [addSavedPull, cards, currentSaved, currentSignature, promptText]);
+  }, [
+    addSavedPull,
+    cards,
+    currentSaved,
+    currentSignature,
+    promptText,
+    promptMode,
+  ]);
 
   const handleLoadPull = useCallback(
     (pull) => {
@@ -188,6 +199,11 @@ export default function App() {
           return [key, fullCard || snapshot];
         }),
       );
+      setLoaded({
+        cards: restored,
+        mode: pull.promptMode || "omen",
+        prompt: pull.prompt,
+      });
       setCards(restored);
       go(false);
       dismiss(false);
@@ -210,7 +226,7 @@ export default function App() {
 
       if (
         page ||
-        event.target.closest?.("button,a") ||
+        event.target.closest?.("button,a,dialog") ||
         route !== "main" ||
         isDrawerOpen ||
         event.metaKey ||
@@ -330,11 +346,10 @@ export default function App() {
           )}
           <section className="row intro">
             <div className="grow">
-              <small>Worldbuilding studio</small>
-              <h1>Draw a world</h1>
+              <h1>The drawing table</h1>
               <p>
-                Lock the cards you like. Shuffle the rest or turn this draw into
-                a story.
+                Browse a deck to pick a card. Shuffle to redraw anything
+                unlocked.
               </p>
             </div>
             <button onClick={handleSavePull}>
@@ -351,6 +366,11 @@ export default function App() {
           </section>
           <OracleStage
             cards={cards}
+            decks={combinedDecks}
+            onPick={(key, card) => {
+              setCards((current) => ({ ...current, [key]: card }));
+              setLockedDecks((current) => ({ ...current, [key]: true }));
+            }}
             drawCounts={drawCounts}
             lockedDecks={lockedDecks}
             onToggleLock={handleToggleLock}
@@ -366,21 +386,20 @@ export default function App() {
           />
 
           <section className="starters">
-            <small>Guided projects</small>
-            <h2>Start with a brief</h2>
+            <h2>Studio exercises</h2>
             <div>
               {starters.map((s) => (
                 <button key={s[0]} onClick={() => build(s)}>
-                  <small>{s[0]} ↗</small>
+                  <small>{s[0]}</small>
                   <strong>{s[5]}</strong>
-                  {s[6]}
+                  <span>{s[6]}</span>
+                  <ArrowRight size={18} aria-hidden="true" />
                 </button>
               ))}
             </div>
           </section>
           <footer className="deck-count" aria-label="Deck size summary">
             <div className="deck-count-stats">
-              <Sparkles size={15} aria-hidden="true" />
               <span>Pantheons {combinedDecks.pantheon.length}</span>
               <span>Figures {combinedDecks.figure.length}</span>
               <span>Periods {combinedDecks.period.length}</span>

@@ -1,39 +1,44 @@
+html:has(.app-shell),
 body:has(.app-shell) {
-  background:
-    radial-gradient(ellipse at 50% 0, #192629, transparent 72%), #0d1418;
+  background: #f5f1e5;
+  color-scheme: light;
 }
 .app-shell {
+  --serif: Georgia, "Times New Roman", serif;
+  --rule: #b9b49f;
+  --brick: #99371e;
+  --green: #193e35;
+  --bone: #1d2a23;
+  --bone-muted: #55584d;
+  --lapis-deep: #f7f3e8;
+  --papyrus: var(--brick);
+  --papyrus-dim: var(--rule);
+  font: 15px/1.52 var(--font-body);
+  color: #202c25;
   width: min(92%, 1260px);
   margin: auto;
-  padding-bottom: 36px;
-  line-height: 1.55;
-  font-size: 15px;
   overflow-wrap: anywhere;
-  --gold: #f2cb87;
-  --rule: #354345;
-  --serif: Georgia, serif;
-  color: #f6efdf;
 }
 .app-shell :is(h1, h2, p) {
   margin: 0;
 }
 .app-shell h1,
 .app-shell .title {
-  font: normal clamp(34px, 4vw, 54px) / 1.18 var(--serif);
-  letter-spacing: -0.04em;
+  font: normal clamp(38px, 4vw, 60px) / 1.06 var(--serif);
+  letter-spacing: -0.052em;
 }
 .app-shell h2 {
-  font: normal 29px/1.25 var(--serif);
-  letter-spacing: -0.02em;
+  font: normal 30px/1.2 var(--serif);
+  letter-spacing: -0.03em;
 }
 .app-shell p {
-  color: #bdc9c8;
+  color: #494d42;
 }
 .app-shell small {
-  font: 600 11px var(--font-body);
-  letter-spacing: 0.15em;
+  font: 600 12px var(--font-mono);
+  color: var(--brick);
+  letter-spacing: 0.105em;
   text-transform: uppercase;
-  color: var(--gold);
 }
 .row,
 .brand,
@@ -42,7 +47,8 @@ body:has(.app-shell) {
 .prompt-actions,
 .prompt-modes,
 .deck-count,
-.deck-count-stats {
+.deck-count-stats,
+header nav {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -53,168 +59,207 @@ body:has(.app-shell) {
   min-width: 0;
 }
 .app-shell > header {
-  border-bottom: 1px solid var(--rule);
-  padding: 20px 0;
+  padding: 17px 0;
+  border-bottom: 4px double #353d32;
   margin-bottom: 32px;
+  justify-content: space-between;
 }
 .brand {
-  font: 24px var(--serif);
-  letter-spacing: -0.03em;
-  min-width: 265px;
+  font: bold 35px var(--serif);
+  letter-spacing: -0.06em;
+  min-width: 210px;
 }
-.brand svg,
 .app-shell a {
-  color: var(--gold);
+  color: var(--brick);
 }
-.app-shell button:not(.drawer-backdrop),
+.app-shell button:where(:not(.drawer-backdrop)),
 .app-shell select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid #415051;
-  border-radius: 8px;
-  padding: 10px 15px;
-  background: #192427;
-  color: #e7efed;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 550;
-  line-height: 1.4;
-  max-width: 100%;
-  min-height: 41px;
-  text-align: center;
-}
-.app-shell header button,
-.app-shell aside button,
-.app-shell .mode-pill,
-.app-shell .tile button {
   background: transparent;
-  border-color: transparent;
+  color: #22372d;
+  cursor: pointer;
+  max-width: 100%;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 42px;
+  border: 1px solid #959784;
+  border-radius: 2px;
+  padding: 9px 15px;
+  line-height: 1.4;
 }
 .app-shell button:is([aria-pressed="true"], .is-active) {
-  background: #2b4140;
-  color: #a7edd9;
+  color: #fffaf0;
+  background: var(--green);
+  border-color: var(--green);
 }
 .app-shell button.gold {
-  background: var(--gold);
-  color: #1b201f;
-  border-color: transparent;
+  background: var(--brick);
+  color: #fffaf0;
+  border-color: var(--brick);
 }
 .app-shell button:disabled {
-  opacity: 0.45;
+  opacity: 0.48;
   cursor: default;
 }
-.app-shell button:hover:enabled {
-  border-color: var(--gold);
-  filter: brightness(1.16);
+.app-shell button:enabled:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
 }
 .app-shell :focus-visible {
-  outline: 2px solid #84d7cd;
+  outline: 3px solid #2474b9;
   outline-offset: 2px;
+}
+.app-shell header nav button {
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 7px 12px;
+  font-size: 15px;
+}
+.app-shell header nav button[aria-pressed="true"] {
+  color: var(--brick);
+  border-bottom-color: currentColor;
+  background: transparent;
 }
 .intro {
   margin: 0 0 24px;
-  align-items: end;
+  align-items: center;
 }
 .intro .grow {
-  min-width: min(100%, 420px);
+  min-width: min(100%, 405px);
 }
 .intro p {
-  margin-top: 5px;
+  margin-top: 8px;
 }
-.app-shell :is(.panel, .prompt-block) {
-  background: #162125;
-  border: 1px solid var(--rule);
-  border-radius: 15px;
-  padding: clamp(16px, 2vw, 30px);
-  margin: 20px auto;
+.app-shell .panel {
+  padding: 22px 0;
+  border-top: 1px solid var(--rule);
+  margin-top: 20px;
+}
+.prompt-block {
+  margin: 30px 0 36px;
+  border-top: 1px solid var(--green);
+  padding-top: 16px;
 }
 .prompt-header,
 .deck-count {
   justify-content: space-between;
 }
 .prompt-modes {
-  background: #0f191c;
-  border-radius: 9px;
   gap: 0;
-  padding: 3px;
 }
 .app-shell .mode-pill {
-  min-height: 34px;
+  min-height: 38px;
   padding: 7px 12px;
+  border: none;
+  border-radius: 0;
+}
+.app-shell .prompt-action-btn {
+  border: none;
+  padding: 8px;
 }
 .app-shell .prompt-text,
 blockquote {
-  font: normal 22px/1.55 var(--serif);
-  margin: 18px 0 0;
-  color: #d5dbd8;
+  font: normal clamp(22px, 2vw, 30px) / 1.45 var(--serif);
+  margin: 16px 0;
+  color: #29322b;
+  max-width: 80ch;
 }
 .prompt-text strong {
-  font-weight: 400;
-  color: var(--gold);
+  color: var(--brick);
+  font-style: italic;
+  font-weight: normal;
 }
 .starters {
-  margin: 38px auto;
+  border-top: 4px double #353d32;
+  margin: 32px auto;
+  padding-top: 20px;
 }
 .starters > div {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 15px;
+  margin-top: 16px;
 }
 .app-shell .starters button {
-  align-items: start;
-  justify-content: start;
-  flex-direction: column;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 16% 26% 1fr 22px;
+  align-items: baseline;
   text-align: left;
-  padding: 22px;
-  color: #bdc9c8;
+  gap: 8px;
+  padding: 18px 10px;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
   font-weight: 400;
-  background: linear-gradient(140deg, #202e31, #121c21);
+}
+.starters button:hover small {
+  color: #ffe2ba;
 }
 .starters strong {
-  font: 23px var(--serif);
-  color: var(--bone);
+  font: 24px var(--serif);
 }
 .deck-count {
   font-size: 13px;
-  color: #b9c6c4;
+  margin: 24px 0;
 }
 .desk {
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr);
-  gap: 24px;
-  margin-top: 22px;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 28px;
+  margin: 22px 0 32px;
 }
 .desk aside {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
   align-self: start;
+}
+.desk aside small {
+  margin: 12px 0;
 }
 .app-shell .desk aside button {
   justify-content: start;
+  border: none;
+  border-radius: 0;
+  padding: 9px 12px;
+  gap: 14px;
+}
+.chapter {
+  font: 13px var(--font-mono);
+  opacity: 0.85;
 }
 .desk hr {
   border: none;
   border-bottom: 1px solid var(--rule);
   width: 100%;
+  margin: 15px auto 0;
 }
 .app-shell .desk .panel {
+  background: #fffdf6;
+  border: 1px solid #d2cab7;
   margin: 0;
+  padding: clamp(18px, 3vw, 42px);
+  box-shadow:
+    0 4px 0 -2px #ece6d8,
+    0 5px 0 -2px #c2bba9;
 }
 .desk h2 {
-  padding: 6px 0 16px;
+  padding: 8px 0 18px;
+  font-size: 36px;
 }
 .app-shell blockquote {
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--brick);
   padding-left: 18px;
-  margin: 8px 0 18px;
+  margin: 2px 0 25px;
+  font: italic 21px/1.48 var(--serif);
+  color: #564638;
 }
 .fields {
   display: grid;
-  gap: 16px;
+  gap: 20px;
   margin: 20px 0;
 }
 .app-shell input:not([hidden]),
@@ -223,25 +268,37 @@ blockquote {
   display: block;
   min-width: 0;
   width: 100%;
-  border: 1px solid #435050;
-  background: #0f191d;
-  border-radius: 7px;
-  padding: 11px;
-  color: white;
+  background: #fffdf6;
+  color: #1b2d24;
+  border: 1px solid #a8a692;
+  border-radius: 1px;
+  padding: 10px;
   resize: vertical;
   margin-top: 5px;
+  font-size: 16px;
   font-weight: 400;
 }
+.app-shell textarea {
+  border: none;
+  border-bottom: 1px solid #a5a08d;
+  background: #f7f4ea;
+  font: 18px/1.55 var(--serif);
+  field-sizing: content;
+  min-height: 4em;
+}
+.app-shell textarea[rows="8"] {
+  min-height: 12em;
+}
 .app-shell input.title {
-  background: transparent;
+  font: normal clamp(29px, 3.5vw, 46px) var(--serif);
+  padding: 2px 0;
   border: none;
   border-bottom: 1px solid var(--rule);
-  font-size: 34px;
+  background: transparent;
 }
 .app-shell label {
   font-weight: 600;
-  color: #e5dccc;
-  min-width: 135px;
+  min-width: 125px;
   max-width: 100%;
 }
 .desk form {
@@ -252,18 +309,19 @@ blockquote {
   margin: 16px 0;
 }
 .app-shell p[role="alert"] {
-  color: #ffbf9c;
+  color: #9f3216;
+  font-weight: bold;
 }
 .graph {
   display: block;
-  margin: auto;
   max-width: 640px;
   width: 100%;
+  margin: 15px auto;
   text-anchor: middle;
   dominant-baseline: middle;
-  fill: white;
-  stroke: #172326;
-  stroke-width: 3;
+  fill: #252e28;
+  stroke: #fffdf6;
+  stroke-width: 4;
   paint-order: stroke;
 }
 .paper {
@@ -271,70 +329,119 @@ blockquote {
 }
 @media (max-width: 930px) {
   .app-shell > header {
-    gap: 4px;
-    margin-bottom: 20px;
+    margin-bottom: 21px;
+    gap: 6px;
   }
-  .brand,
+  .app-shell header nav button {
+    font-size: 14px;
+    padding: 6px;
+  }
   .intro .grow,
   .app-shell input.title {
     flex-basis: 100%;
   }
-  .brand {
-    margin-bottom: 12px;
+  .world-title .title {
+    order: -1;
   }
-  .app-shell header button {
-    padding: 7px;
-  }
-  .desk,
-  .starters > div {
+  .desk {
     grid-template-columns: 1fr;
+    gap: 15px;
   }
   .desk aside {
     flex-direction: row;
     flex-wrap: wrap;
   }
-  .desk hr {
+  .desk aside small,
+  .desk .chapter {
     display: none;
   }
+  .desk hr {
+    margin: 3px 0;
+  }
   .app-shell .desk aside button {
-    padding: 7px;
+    padding: 6px 8px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .app-shell .starters button {
+    grid-template-columns: 1fr 24px;
+  }
+  .starters button span,
+  .starters button strong {
+    grid-column: 1;
+  }
+  .starters button svg {
+    grid-area: 2/2;
   }
 }
-@media (max-width: 560px) {
+@media (max-width: 670px) {
   .app-shell {
     width: 93%;
-    font-size: 14px;
   }
-  .app-shell button:not(.drawer-backdrop) {
+  .app-shell > header {
+    padding: 14px 0 4px;
+  }
+  .brand {
+    font-size: 31px;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .app-shell header nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .app-shell header nav button {
+    font-size: 13px;
+    padding: 4px 2px;
+  }
+  .app-shell button:where(:not(.drawer-backdrop)) {
     font-size: 13px;
     padding: 8px;
   }
-  .app-shell header button {
-    flex: 1 0 43%;
-    justify-content: start;
+  .app-shell .intro button {
+    flex: 1 0 auto;
+    gap: 5px;
+  }
+  .app-shell .intro {
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .app-shell .intro p {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .app-shell .intro button svg {
+    display: none;
   }
   .app-shell .prompt-text,
   blockquote {
-    font-size: 19px;
+    font-size: 20px;
   }
-  .app-shell .intro button {
-    flex: auto;
+  .prompt-header,
+  .prompt-controls {
+    gap: 3px;
   }
-  .app-shell .intro .gold {
-    flex-basis: 100%;
+  .prompt-block {
+    margin: 21px 0;
   }
-  .row {
-    gap: 7px;
+  .app-shell .prompt-action-btn {
+    font-size: 13px;
   }
-  .app-shell .title {
-    order: -1;
+  .app-shell .desk aside button {
+    font-size: 12px;
+    padding: 6px;
   }
-  .app-shell input,
-  .app-shell textarea {
-    font-size: 16px;
+  .desk .row {
+    gap: 6px;
   }
   .shortcut-hint {
     display: none;
+  }
+  .app-shell .panel.row .grow {
+    flex-basis: 100%;
   }
 }
 @media print {
@@ -424,15 +531,21 @@ blockquote {
   margin-top: 32px;
   padding: 22px;
   border-top: 1px solid #354345;
-  background: #10191c;
+  background: #16372f;
   font-size: 14px;
 }
 .legal a {
-  color: #f2cb87;
+  color: #f7efda;
   text-underline-offset: 4px;
 }
 @media print {
   .legal {
     display: none;
   }
+}
+.prompt-context {
+  display: block;
+  font: normal 14px/1.55 var(--font-body);
+  color: #5b5b4d;
+  margin-top: 12px;
 }

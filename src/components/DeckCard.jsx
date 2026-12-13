@@ -1,3 +1,4 @@
+import CardIndex from "./CardIndex.jsx";
 import { Lock, LockOpen, RotateCw } from "lucide-react";
 
 // Four symbolic landscapes for the deck types. No figure is a historical likeness.
@@ -126,6 +127,8 @@ export function Plate({ i }) {
 
 export function DeckCard({
   meta,
+  deck,
+  onPick,
   card,
   orderIndex: i,
   drawCount,
@@ -136,26 +139,14 @@ export function DeckCard({
   const lock = (isLocked ? "Unlock " : "Lock ") + meta.label;
   return (
     <article className={"tile t" + i + (isLocked ? " held" : "")}>
-      <div className="row">
-        <small className="grow">
-          0{i + 1} / {meta.label}
-        </small>
-        <button
-          title={lock}
-          aria-label={lock}
-          aria-pressed={isLocked}
-          onClick={() => onToggleLock(meta.key)}
-        >
-          {isLocked ? <Lock size={16} /> : <LockOpen size={16} />}
-        </button>
-        <button
-          title={"Redraw " + meta.label}
-          aria-label={"Redraw " + meta.label}
-          disabled={isLocked}
-          onClick={() => onReroll(meta.key)}
-        >
-          <RotateCw size={16} />
-        </button>
+      <div className="folio">
+        <small>{meta.label}</small>
+        <span>
+          {isLocked
+            ? "Locked"
+            : "No. " +
+              String(Math.max(1, deck.indexOf(card) + 1)).padStart(3, "0")}
+        </span>
       </div>
       <div key={card.id + drawCount} className="reveal">
         <Plate i={i} />
@@ -164,6 +155,27 @@ export function DeckCard({
           {[meta.getSubtitle(card), card.role].filter(Boolean).join(" • ")}
         </div>
         <p>{meta.getBody(card)}</p>
+      </div>
+      <div className="tools">
+        <CardIndex meta={meta} deck={deck} current={card} onPick={onPick} />
+        <button
+          title={lock}
+          aria-label={lock}
+          aria-pressed={isLocked}
+          onClick={() => onToggleLock(meta.key)}
+        >
+          {isLocked ? <Lock size={15} /> : <LockOpen size={15} />}{" "}
+          {isLocked ? "Locked" : "Lock"}
+        </button>
+        <button
+          title={"Redraw " + meta.label}
+          aria-label={"Redraw " + meta.label}
+          disabled={isLocked}
+          onClick={() => onReroll(meta.key)}
+        >
+          <RotateCw size={15} />
+          <span>Redraw</span>
+        </button>
       </div>
     </article>
   );

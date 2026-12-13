@@ -1,15 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import {
-  BookOpen,
-  Users,
-  Network,
-  Clapperboard,
-  NotebookPen,
-  Library,
-  GraduationCap,
-  Download,
-  Printer,
-} from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import {
   assignments,
   fields,
@@ -189,7 +179,7 @@ function Fields({ group, obj, patch }) {
             />
           ) : (
             <textarea
-              rows={["action", "body", "response"].includes(k) ? 8 : 3}
+              rows={["action", "body", "response"].includes(k) ? 8 : 2}
               value={obj[k]}
               onChange={(e) => patch({ [k]: e.target.value })}
             />
@@ -358,7 +348,7 @@ function MapView({ w, patch, openCast }) {
               <path
                 d={`M${x} ${y} Q${cx} ${cy} ${u} ${v}`}
                 strokeWidth="1.5"
-                stroke="#ebb976"
+                stroke="#99432a"
                 fill="none"
               />
               <text x={(x + u + 2 * cx) / 4} y={(y + v + 2 * cy) / 4}>
@@ -376,9 +366,9 @@ function MapView({ w, patch, openCast }) {
                 y={y - 22}
                 width="172"
                 height="44"
-                rx="22"
-                fill="#193737"
-                stroke="#8ebfb3"
+                rx="2"
+                fill="#f8f4e9"
+                stroke="#24493d"
               />
               <text x={x} y={y}>
                 {i + 1}. {(c.name || "Unnamed").slice(0, 14)}
@@ -454,13 +444,13 @@ function Timer() {
   );
 }
 const tabs = {
-  overview: ["World guide", BookOpen],
-  cast: ["Characters", Users],
-  map: ["Relationships", Network],
-  scenes: ["Scenes", Clapperboard],
-  notes: ["Journal", NotebookPen],
-  research: ["Sources", Library],
-  class: ["Classroom", GraduationCap],
+  overview: "World guide",
+  cast: "Characters",
+  map: "Relationships",
+  scenes: "Scenes",
+  notes: "Journal",
+  research: "Sources",
+  class: "Classroom",
 };
 export function Editor({ w, save, back, warning }) {
   const [tab, go] = useState("overview");
@@ -469,6 +459,11 @@ export function Editor({ w, save, back, warning }) {
     document.body.classList.remove("worksheet");
   }, []);
   const patch = (p) => save({ ...w, ...p });
+  const seed = w.seed.split("\n").map((line, i) => (
+    <span className={i ? "prompt-context" : undefined} key={i}>
+      {line}
+    </span>
+  ));
   const source = starters.find((s) => s[2] === w.figureId);
   const file =
     (w.title.trim() || "World")
@@ -480,7 +475,7 @@ export function Editor({ w, save, back, warning }) {
   }
   return (
     <>
-      <div className="row">
+      <div className="row world-title">
         <button onClick={back}>‹ My worlds</button>
         <input
           className="title grow"
@@ -492,13 +487,17 @@ export function Editor({ w, save, back, warning }) {
       </div>
       <div className="desk">
         <aside>
-          {Object.entries(tabs).map(([k, [title, Icon]]) => (
+          <small>Contents</small>
+          {Object.entries(tabs).map(([k, title], i) => (
             <button key={k} aria-pressed={tab === k} onClick={() => go(k)}>
-              <Icon size={17} />
+              <span aria-hidden="true" className="chapter">
+                {String(i + 1).padStart(2, "0")}
+              </span>
               {title}
             </button>
           ))}
           <hr />
+          <small>Export</small>
           <button onClick={() => download(markdown(w), file + ".md")}>
             <Download size={16} />
             Story bible (.md)
@@ -516,8 +515,8 @@ export function Editor({ w, save, back, warning }) {
         </aside>
         <section className="panel">
           <small>{w.spread}</small>
-          <h2>{tabs[tab][0]}</h2>
-          {tab === "overview" && <blockquote>{w.seed}</blockquote>}
+          <h2>{tabs[tab]}</h2>
+          {tab === "overview" && <blockquote>{seed}</blockquote>}
           {tab === "research" && (
             <p>
               Figure origin from the deck • {w.origin}. This draw is a fictional
@@ -554,15 +553,15 @@ export function Editor({ w, save, back, warning }) {
               </select>
               <button onClick={() => print(true)}>Print blank worksheet</button>
             </div>
-            <blockquote>{w.seed}</blockquote>
+            <blockquote>{seed}</blockquote>
             <p>{assignments[w.course]}</p>
             <Timer />
             <p>
               Trade work with a partner. Name one clear choice, ask one question
-              and suggest one revision. Use fictional names and keep grades
-              and personal details out of the app. Anyone using this browser
-              profile can open saved work. Full exports include critiques and
-              responses. Blank worksheets include instructor notes.
+              and suggest one revision. Use fictional names and keep grades and
+              personal details out of the app. Anyone using this browser profile
+              can open saved work. Full exports include critiques and responses.
+              Blank worksheets include instructor notes.
             </p>
             <Fields group="class" obj={w} patch={patch} />
           </div>
