@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   createWorld,
+  originalWorld,
   validate,
   item,
   starters,
@@ -34,19 +35,42 @@ test("Each studio brief resolves to a complete draw and opens as its own world",
     assert.notEqual(w.id, fixture().id);
   }
 });
-test("Worksheet keeps the assignment and excludes private work", () => {
+test("Original worlds have no deck data and keep drawings in the backup", () => {
+  const w = originalWorld();
+  assert.equal(w.seed, "");
+  assert.equal(w.cast.length, 0);
+  w.shots.push({
+    id: "one",
+    camera: "wide",
+    action: "Lantern",
+    seconds: "1.5",
+    lines: [
+      [
+        [0, 0],
+        [640, 360],
+      ],
+    ],
+  });
+  assert.deepEqual(validate(JSON.parse(JSON.stringify(w))), w);
+  assert.match(markdown(w), /Lantern/);
+  w.shots[0].lines[0][1][1] = 361;
+  assert.throws(() => validate(w));
+});
+test("Legacy drafts survive import and stay out of story bibles by default", () => {
   const w = {
     ...fixture(),
-    brief: "Turn in three drawings",
+    response: "original draft",
     feedback: "private",
-    response: "private",
+    brief: "private",
     revision: "private",
-    premise: "private",
+    notes: [item("notes", "private")],
   };
-  const sheet = JSON.stringify(sections(w, true));
-  assert.ok(sheet.includes(w.brief));
-  assert.ok(!sheet.includes("private"));
-  assert.ok(markdown(w).includes("private"));
+  delete w.shots;
+  assert.equal(validate(w).response, "original draft");
+  assert.doesNotMatch(markdown(w), /private|original draft/);
+  assert.doesNotMatch(JSON.stringify(sections(w)), /private|original draft/);
+  assert.match(markdown(w, true), /original draft/);
+  assert.match(JSON.stringify(sections(w, true)), /private/);
 });
 test("Backups preserve a cast and reject dangling links, malformed entries and unknown versions", () => {
   const w = fixture();

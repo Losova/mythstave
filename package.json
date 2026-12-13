@@ -1,7 +1,7 @@
 {
   "name": "mythstave",
   "version": "0.2.0",
-  "description": "A worldbuilding studio for writers, artists and classrooms.",
+  "description": "A personal worldbuilding studio for writers, animators and artists.",
   "private": true,
   "type": "module",
   "scripts": {

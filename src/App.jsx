@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Shuffle, Bookmark, ArrowRight } from "lucide-react";
-import { createWorld, starters } from "./lib/worlds.js";
+import { createWorld, originalWorld, starters } from "./lib/worlds.js";
 import { useWorlds, LibraryView, Editor } from "./components/Worlds.jsx";
 import { DECK_KEYS, BASE_DECKS } from "./data/index.js";
 import {
@@ -273,7 +273,7 @@ export default function App() {
         target="_blank"
         rel="noreferrer"
       >
-        Privacy and classroom use
+        Privacy and storage
       </a>
       <a
         href={import.meta.env.BASE_URL + "notices.txt"}
@@ -348,8 +348,16 @@ export default function App() {
             <div className="grow">
               <h1>The drawing table</h1>
               <p>
-                Browse a deck to pick a card. Shuffle to redraw anything
-                unlocked.
+                Pick a card or shuffle the unlocked decks. Already have an idea?{" "}
+                <button
+                  className="start-blank"
+                  onClick={() => {
+                    store.save(originalWorld());
+                    go(true);
+                  }}
+                >
+                  Start blank
+                </button>
               </p>
             </div>
             <button onClick={handleSavePull}>
@@ -386,7 +394,7 @@ export default function App() {
           />
 
           <section className="starters">
-            <h2>Studio exercises</h2>
+            <h2>Story starters</h2>
             <div>
               {starters.map((s) => (
                 <button key={s[0]} onClick={() => build(s)}>

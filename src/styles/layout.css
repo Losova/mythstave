@@ -464,8 +464,8 @@ blockquote {
   .app-shell:has(.paper) > :not(.paper) {
     display: none;
   }
-  body.worksheet .blank,
-  body:not(.worksheet) .full {
+  body.printing-board .boards,
+  body:not(.printing-board) .full {
     display: block;
   }
   .paper p {
@@ -485,42 +485,108 @@ blockquote {
   .paper b {
     break-after: avoid;
   }
-  .blank div {
+  .boards figure {
+    display: grid;
+    grid-template-columns: 52% 1fr;
+    gap: 16pt;
     break-inside: avoid;
+    margin: 16pt 0;
+    border-bottom: 1px solid #555;
+    padding-bottom: 14pt;
   }
-  .blank section:last-child div:nth-last-child(-n + 3) p {
-    min-height: 80pt;
-    border-bottom: 1px dotted;
-  }
-  .blank section:last-child div:nth-last-child(3) p {
-    min-height: 125pt;
-  }
-  .blank p {
-    font-size: 11pt;
-    margin-bottom: 5pt;
+  .boards figcaption {
+    white-space: pre-wrap;
   }
 }
-@media print {
-  .blank h1 {
-    font-size: 18pt;
-  }
-  .blank h2 {
-    font-size: 14pt;
-    margin-top: 7pt;
-  }
-  .blank {
-    font-size: 10pt;
-    line-height: 1.23;
-  }
-  .blank p {
-    font-size: 10pt;
-    margin-bottom: 4pt;
-  }
-  .blank section:last-child div:nth-last-child(-n + 3) p {
-    min-height: 60pt;
-  }
-  .blank section:last-child div:nth-last-child(3) p {
-    min-height: 110pt;
+.app-shell button.start-blank {
+  border: 0;
+  min-height: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--brick);
+  padding: 2px;
+}
+.app-shell .include-drafts {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 6px 0 10px;
+}
+.app-shell .include-drafts input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--green);
+  margin: 2px 0;
+}
+.app-shell .export-note {
+  font-size: 13px;
+  margin: 3px 0;
+}
+.sketch {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #fff;
+  border: 1px solid #aaa794;
+}
+.drawing {
+  position: relative;
+  max-width: 670px;
+  margin: 16px auto;
+}
+.drawing .sketch {
+  touch-action: none;
+  cursor: crosshair;
+}
+.drawing span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  text-align: center;
+  color: #65655c;
+}
+.drawing:active span {
+  display: none;
+}
+.filmstrip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 18px 0;
+  max-width: 100%;
+}
+.app-shell .filmstrip button {
+  flex: 0 0 105px;
+  flex-direction: column;
+  padding: 5px;
+  font: 13px var(--font-mono);
+}
+.desk .panel {
+  min-width: 0;
+}
+.desk textarea {
+  margin-bottom: 12px;
+}
+.desk input[type="number"] {
+  max-width: 130px;
+}
+.desk .row + label {
+  display: block;
+  margin-top: 14px;
+}
+.desk blockquote {
+  margin-top: 14px;
+}
+@media (max-width: 930px) {
+  .app-shell .include-drafts,
+  .app-shell .export-note {
+    width: 100%;
+    margin: 2px 0;
   }
 }
 .legal {

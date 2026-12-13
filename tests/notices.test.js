@@ -14,12 +14,12 @@ test("published notices retain the installed library licenses", () => {
   assert.ok(notices.includes("Cole Bemis"));
 });
 
-test("privacy page explains host logging and classroom export boundaries", () => {
+test("privacy page explains host logging and personal export boundaries", () => {
   const page = read("public/privacy.html").replace(/\s+/g, " ");
   for (const phrase of [
     "IP addresses",
-    "instructor notes",
-    "student responses",
+    "shot notes",
+    "journal entries",
     "www.duatrealmstudio.com/contact",
     "notices.txt",
   ]) {

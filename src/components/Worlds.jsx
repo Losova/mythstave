@@ -1,7 +1,9 @@
+import { Storyboard, BoardPrint } from "./Storyboard.jsx";
 import { useState, useEffect, useRef } from "react";
 import { Download, Printer } from "lucide-react";
 import {
-  assignments,
+  approaches,
+  originalWorld,
   fields,
   item,
   person,
@@ -134,6 +136,9 @@ export function LibraryView({ store, build }) {
     <>
       <div className="row">
         <h1>My worlds</h1>
+        <button className="gold" onClick={() => store.save(originalWorld())}>
+          Start blank
+        </button>
         <button onClick={() => picker.current.click()}>Import backup</button>
         <input
           hidden
@@ -142,9 +147,7 @@ export function LibraryView({ store, build }) {
           accept=".json"
           onChange={store.restore}
         />
-        <button className="gold" onClick={build}>
-          Build from current draw
-        </button>
+        <button onClick={build}>Build from current draw</button>
       </div>
       <p>
         Worlds live in this browser. Back them up before clearing site data or
@@ -154,7 +157,8 @@ export function LibraryView({ store, build }) {
         <div className="panel row" key={w.id}>
           <div className="grow">
             <h2>{w.title || "Untitled world"}</h2>
-            {w.spread}
+            {w.spread || "Original world"} · {w.cast.length} characters ·{" "}
+            {w.scenes.length} scenes · {w.shots?.length || 0} shots
           </div>
           <button onClick={() => store.remove(w.id)}>Delete</button>
           <button className="gold" onClick={() => store.select(w.id)}>
@@ -439,7 +443,9 @@ function Timer() {
       >
         Reset
       </button>
-      <span role="status">{!left ? "Time to share your work." : ""}</span>
+      <span role="status">
+        {!left ? "Time’s up. Leave yourself a note for next time." : ""}
+      </span>
     </div>
   );
 }
@@ -448,15 +454,17 @@ const tabs = {
   cast: "Characters",
   map: "Relationships",
   scenes: "Scenes",
+  board: "Storyboard",
   notes: "Journal",
   research: "Sources",
-  class: "Classroom",
+  draft: "Drafts",
 };
 export function Editor({ w, save, back, warning }) {
+  const [includeDrafts, include] = useState(false);
   const [tab, go] = useState("overview");
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.body.classList.remove("worksheet");
+    document.body.classList.remove("printing-board");
   }, []);
   const patch = (p) => save({ ...w, ...p });
   const seed = w.seed.split("\n").map((line, i) => (
@@ -469,9 +477,10 @@ export function Editor({ w, save, back, warning }) {
     (w.title.trim() || "World")
       .replace(/[^\p{Letter}\p{Number} _-]/gu, "")
       .slice(0, 70) || "World";
-  function print(blank) {
-    document.body.classList.toggle("worksheet", blank);
+  function print(board) {
+    document.body.classList.toggle("printing-board", board);
     window.print();
+    document.body.classList.remove("printing-board");
   }
   return (
     <>
@@ -480,6 +489,7 @@ export function Editor({ w, save, back, warning }) {
         <input
           className="title grow"
           aria-label="World title"
+          placeholder="Name your world"
           value={w.title}
           onChange={(e) => patch({ title: e.target.value })}
         />
@@ -498,7 +508,17 @@ export function Editor({ w, save, back, warning }) {
           ))}
           <hr />
           <small>Export</small>
-          <button onClick={() => download(markdown(w), file + ".md")}>
+          <label className="include-drafts">
+            <input
+              type="checkbox"
+              checked={includeDrafts}
+              onChange={(e) => include(e.target.checked)}
+            />{" "}
+            Include journal and drafts in story bible
+          </label>
+          <button
+            onClick={() => download(markdown(w, includeDrafts), file + ".md")}
+          >
             <Download size={16} />
             Story bible (.md)
           </button>
@@ -512,17 +532,33 @@ export function Editor({ w, save, back, warning }) {
             <Download size={16} />
             Backup (.json)
           </button>
+          <p className="export-note">
+            JSON backups include all notes and sketches.
+          </p>
         </aside>
         <section className="panel">
-          <small>{w.spread}</small>
+          <small>{w.spread || "Original world"}</small>
           <h2>{tabs[tab]}</h2>
-          {tab === "overview" && <blockquote>{seed}</blockquote>}
+          {tab === "overview" &&
+            (w.seed ? (
+              <blockquote>{seed}</blockquote>
+            ) : (
+              <p>
+                Start with a place, a character or a single rule. You can leave
+                the rest open.
+              </p>
+            ))}
           {tab === "research" && (
             <p>
-              Figure origin from the deck • {w.origin}. This draw is a fictional
-              combination. Check community sources and permissions before
-              adapting a living tradition. Record which account you consulted
-              and where versions differ.
+              {w.origin && (
+                <>
+                  Figure origin from the deck • {w.origin}. This pairing is
+                  fictional.{" "}
+                </>
+              )}
+              Check community sources and permissions before adapting a living
+              tradition. Record which account you consulted and where versions
+              differ.
               <br />
               {source && (
                 <a href={source[8]} target="_blank" rel="noreferrer">
@@ -540,52 +576,60 @@ export function Editor({ w, save, back, warning }) {
           {tab === "map" && (
             <MapView w={w} patch={patch} openCast={() => go("cast")} />
           )}
-          <div hidden={tab !== "class"}>
+          {tab === "board" && <Storyboard w={w} patch={patch} print={print} />}
+          <div hidden={tab !== "draft"}>
             <div className="row">
               <select
-                aria-label="Assignment"
+                aria-label="Creative focus"
                 value={w.course}
                 onChange={(e) => patch({ course: e.target.value })}
               >
-                {Object.keys(assignments).map((k) => (
+                {Object.keys(approaches).map((k) => (
                   <option key={k}>{k}</option>
                 ))}
               </select>
-              <button onClick={() => print(true)}>Print blank worksheet</button>
+              <Timer />
             </div>
-            <blockquote>{seed}</blockquote>
-            <p>{assignments[w.course]}</p>
-            <Timer />
-            <p>
-              Trade work with a partner. Name one clear choice, ask one question
-              and suggest one revision. Use fictional names and keep grades and
-              personal details out of the app. Anyone using this browser profile
-              can open saved work. Full exports include critiques and responses.
-              Blank worksheets include instructor notes.
-            </p>
-            <Fields group="class" obj={w} patch={patch} />
+            <blockquote>{approaches[w.course]}</blockquote>
+            <Fields group="draft" obj={w} patch={patch} />
+            <button
+              disabled={!w.response.trim()}
+              onClick={() => {
+                patch({
+                  notes: [
+                    {
+                      ...item(
+                        "notes",
+                        w.course + " draft " + (w.notes.length + 1),
+                      ),
+                      body: w.response,
+                    },
+                    ...w.notes,
+                  ],
+                });
+                go("notes");
+              }}
+            >
+              Save a copy to journal
+            </button>
           </div>
         </section>
       </div>
-      {[false, true].map((blank) => (
-        <article
-          className={blank ? "paper blank" : "paper full"}
-          key={String(blank)}
-        >
-          <h1>{blank ? "Mythstave • Creative exercise" : w.title}</h1>
-          {sections(w, blank).map(([h, rows], i) => (
-            <section key={i}>
-              <h2>{h}</h2>
-              {rows.map(([k, v], j) => (
-                <div key={j}>
-                  <b>{k}</b>
-                  <p>{v || " "}</p>
-                </div>
-              ))}
-            </section>
-          ))}
-        </article>
-      ))}
+      <BoardPrint w={w} />
+      <article className="paper full">
+        <h1>{w.title || "Untitled world"}</h1>
+        {sections(w, includeDrafts).map(([h, rows], i) => (
+          <section key={i}>
+            <h2>{h}</h2>
+            {rows.map(([k, v], j) => (
+              <div key={j}>
+                <b>{k}</b>
+                <p>{v || " "}</p>
+              </div>
+            ))}
+          </section>
+        ))}
+      </article>
     </>
   );
 }
