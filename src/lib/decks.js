@@ -72,7 +72,12 @@ export function drawCards(decks, current = {}, locked = {}, rng = Math.random) {
   );
 }
 
-export function drawSingleCard(decks, deckKey, current = {}, rng = Math.random) {
+export function drawSingleCard(
+  decks,
+  deckKey,
+  current = {},
+  rng = Math.random,
+) {
   return {
     ...current,
     [deckKey]: pickRandomCard(decks[deckKey], current[deckKey]?.id, rng),
@@ -86,8 +91,7 @@ export function reconcileCards(current, decks, rng = Math.random) {
 
   for (const key of DECK_KEYS) {
     const card = current[key];
-    const stillExists =
-      card && decks[key]?.some((item) => item.id === card.id);
+    const stillExists = card && decks[key]?.some((item) => item.id === card.id);
     if (!stillExists) {
       next[key] = pickRandomCard(decks[key], card?.id, rng);
       changed = true;
@@ -112,10 +116,9 @@ export function resolveCardsFromQuery(decks, search) {
       continue;
     }
     const match = decks[key]?.find((card) => card.id === id);
-    if (match) {
-      resolved[key] = match;
-      foundAny = true;
-    }
+    if (!match) return null;
+    resolved[key] = match;
+    foundAny = true;
   }
 
   if (!foundAny) {
@@ -127,9 +130,11 @@ export function resolveCardsFromQuery(decks, search) {
   );
 }
 
-export function buildShareUrl(cards, locationLike = window.location) {
+export function buildShareUrl(cards, locationLike = window.location, mode) {
   const url = new URL(locationLike.href);
-  url.pathname = "/";
+  url.pathname = url.pathname.replace(/\/admin$/, "/");
+  url.search = "";
+  if (mode) url.searchParams.set("mode", mode);
   url.hash = "";
   DECK_KEYS.forEach((key) => {
     if (cards[key]?.id) {
@@ -221,7 +226,10 @@ export function parseImportedDecks(jsonText, combinedDecks) {
   }
 
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return { error: "Expected a JSON object with deck arrays (pantheons, figures, periods, styles)." };
+    return {
+      error:
+        "Expected a JSON object with deck arrays (pantheons, figures, periods, styles).",
+    };
   }
 
   const additions = emptyCustomDecks();
@@ -235,9 +243,21 @@ export function parseImportedDecks(jsonText, combinedDecks) {
       continue;
     }
 
-    const existingIds = new Set((combinedDecks[deckKey] || []).map((item) => item.id));
+    const existingIds = new Set(
+      (combinedDecks[deckKey] || []).map((item) => item.id),
+    );
     for (const raw of incoming) {
-      if (!raw || typeof raw !== "object" || !raw.name) {
+      if (
+        !raw ||
+        typeof raw !== "object" ||
+        typeof raw.name !== "string" ||
+        !raw.name.trim() ||
+        Object.entries(raw).some(([k, v]) =>
+          k === "tags"
+            ? !(Array.isArray(v) && v.every((t) => typeof t === "string"))
+            : typeof v !== "string",
+        )
+      ) {
         skippedCount += 1;
         continue;
       }

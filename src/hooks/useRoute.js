@@ -25,7 +25,11 @@ export function useRoute() {
   }, []);
 
   const navigate = useCallback((path) => {
-    window.history.pushState({}, "", path);
+    window.history.pushState(
+      {},
+      "",
+      import.meta.env.BASE_URL + (path === "/admin" ? "#/admin" : ""),
+    );
     setRoute(readRoute());
   }, []);
 

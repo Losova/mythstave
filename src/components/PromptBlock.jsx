@@ -17,7 +17,13 @@ async function copyToClipboard(text) {
   document.body.removeChild(textarea);
 }
 
-export function PromptBlock({ cards, promptMode, promptText, shareUrl, onChangeMode }) {
+export function PromptBlock({
+  cards,
+  promptMode,
+  promptText,
+  shareUrl,
+  onChangeMode,
+}) {
   const [copiedState, setCopiedState] = useState(null);
   const segments = getPromptSegments(cards, promptMode);
 
@@ -34,7 +40,7 @@ export function PromptBlock({ cards, promptMode, promptText, shareUrl, onChangeM
       await copyToClipboard(value);
       setCopiedState(kind);
     } catch {
-      setCopiedState(null);
+      setCopiedState("error");
     }
   }
 
@@ -46,7 +52,11 @@ export function PromptBlock({ cards, promptMode, promptText, shareUrl, onChangeM
         </div>
 
         <div className="prompt-controls">
-          <div className="prompt-modes" role="tablist" aria-label="Reading voice">
+          <div
+            className="prompt-modes"
+            role="tablist"
+            aria-label="Reading voice"
+          >
             {PROMPT_MODES.map((mode) => (
               <button
                 key={mode.id}
@@ -80,6 +90,7 @@ export function PromptBlock({ cards, promptMode, promptText, shareUrl, onChangeM
               className="prompt-action-btn"
               type="button"
               onClick={() => handleCopy("link", shareUrl)}
+              disabled={!shareUrl}
               title="Copy shareable link to this spread"
             >
               {copiedState === "link" ? (
@@ -102,6 +113,17 @@ export function PromptBlock({ cards, promptMode, promptText, shareUrl, onChangeM
           ),
         )}
       </p>
+      {!shareUrl && (
+        <p>
+          Custom cards stay on this device. Copy the prompt or share a world
+          backup.
+        </p>
+      )}
+      {copiedState === "error" && (
+        <p role="alert">
+          Clipboard unavailable. Select the prompt to copy it manually.
+        </p>
+      )}
     </section>
   );
 }

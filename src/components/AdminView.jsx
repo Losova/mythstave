@@ -196,8 +196,8 @@ export function AdminView({
     <main className="admin-shell">
       <header className="admin-header">
         <div>
-          <p>Backstage Tool</p>
-          <h1>Mythology Rolodex Admin</h1>
+          <p>Mythology Rolodex</p>
+          <h1>Custom decks</h1>
         </div>
         <button
           className="admin-secondary"
@@ -205,7 +205,7 @@ export function AdminView({
           onClick={() => navigate("/")}
         >
           <ArrowLeft size={18} aria-hidden="true" />
-          Back to Deck
+          Back to studio
         </button>
       </header>
 

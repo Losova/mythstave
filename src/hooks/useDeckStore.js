@@ -11,6 +11,8 @@ import {
 } from "../lib/storage.js";
 
 export function useDeckStore() {
+  const [deckOK, deckStatus] = useState(true);
+  const [pullOK, pullStatus] = useState(true);
   const [customDecks, setCustomDecks] = useState(readCustomDecks);
   const [savedPulls, setSavedPulls] = useState(readSavedPulls);
 
@@ -20,11 +22,11 @@ export function useDeckStore() {
   );
 
   useEffect(() => {
-    writeCustomDecks(customDecks);
+    deckStatus(writeCustomDecks(customDecks));
   }, [customDecks]);
 
   useEffect(() => {
-    writeSavedPulls(savedPulls);
+    pullStatus(writeSavedPulls(savedPulls));
   }, [savedPulls]);
 
   useEffect(() => {
@@ -83,6 +85,7 @@ export function useDeckStore() {
   }, []);
 
   return {
+    storageOK: deckOK && pullOK,
     customDecks,
     combinedDecks,
     savedPulls,

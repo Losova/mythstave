@@ -10,15 +10,6 @@ export function OracleStage({
 }) {
   return (
     <section className="oracle-stage" aria-label="Revealed mythology cards">
-      <div className="oracle-axis oracle-axis-horizontal" aria-hidden="true" />
-      <div className="oracle-axis oracle-axis-vertical" aria-hidden="true" />
-
-      <div className="oracle-core" aria-hidden="true">
-        <span className="core-orbit" />
-        <span className="core-rays" />
-        <span className="core-light" />
-      </div>
-
       {DECK_META.map((meta, index) => (
         <DeckCard
           key={meta.key}

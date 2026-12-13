@@ -4,7 +4,11 @@ export const SAVED_PULLS_KEY = "mythology-rolodex:saved-pulls:v1";
 export const CUSTOM_DECKS_KEY = "mythology-rolodex:custom-decks:v1";
 
 function hasStorage() {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+  try {
+    return !!window.localStorage;
+  } catch {
+    return false;
+  }
 }
 
 export function readCustomDecks() {
@@ -22,12 +26,13 @@ export function readCustomDecks() {
 
 export function writeCustomDecks(decks) {
   if (!hasStorage()) {
-    return;
+    return false;
   }
   try {
     window.localStorage.setItem(CUSTOM_DECKS_KEY, JSON.stringify(decks));
+    return true;
   } catch {
-    // Ignore storage quota errors in restricted browsing modes.
+    return false;
   }
 }
 
@@ -37,7 +42,9 @@ export function readSavedPulls() {
   }
 
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(SAVED_PULLS_KEY) || "[]");
+    const parsed = JSON.parse(
+      window.localStorage.getItem(SAVED_PULLS_KEY) || "[]",
+    );
     if (!Array.isArray(parsed)) {
       return [];
     }
@@ -59,12 +66,13 @@ export function readSavedPulls() {
 
 export function writeSavedPulls(pulls) {
   if (!hasStorage()) {
-    return;
+    return false;
   }
   try {
     window.localStorage.setItem(SAVED_PULLS_KEY, JSON.stringify(pulls));
+    return true;
   } catch {
-    // Ignore storage quota errors in restricted browsing modes.
+    return false;
   }
 }
 

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Sparkles } from "lucide-react";
-import { DECK_KEYS } from "./data/index.js";
+import { Sparkles, Shuffle, Bookmark, ArrowRight } from "lucide-react";
+import { createWorld, starters } from "./lib/worlds.js";
+import { useWorlds, LibraryView, Editor } from "./components/Worlds.jsx";
+import { DECK_KEYS, BASE_DECKS } from "./data/index.js";
 import {
   buildShareUrl,
   drawCards,
@@ -8,9 +10,8 @@ import {
   makeSignature,
   reconcileCards,
   resolveCardsFromQuery,
-  snapshotCards,
 } from "./lib/decks.js";
-import { formatPromptText } from "./lib/prompts.js";
+import { PROMPT_MODES, formatPromptText } from "./lib/prompts.js";
 import { useDeckStore } from "./hooks/useDeckStore.js";
 import { useRoute } from "./hooks/useRoute.js";
 import { Header } from "./components/Header.jsx";
@@ -39,6 +40,7 @@ function isTypingTarget(target) {
 export default function App() {
   const { route, navigate } = useRoute();
   const {
+    storageOK,
     customDecks,
     combinedDecks,
     savedPulls,
@@ -50,6 +52,14 @@ export default function App() {
     removeSavedPull,
   } = useDeckStore();
 
+  const store = useWorlds();
+  const [page, go] = useState(false);
+  const [missing, dismiss] = useState(() =>
+    DECK_KEYS.some((k) => {
+      const id = new URLSearchParams(location.search).get(k);
+      return id && !combinedDecks[k].some((c) => c.id === id);
+    }),
+  );
   const [cards, setCards] = useState(() => {
     const fromQuery =
       typeof window !== "undefined"
@@ -59,7 +69,12 @@ export default function App() {
   });
   const [lockedDecks, setLockedDecks] = useState({});
   const [drawCounts, setDrawCounts] = useState(initialDrawCounts);
-  const [promptMode, setPromptMode] = useState("omen");
+  const [promptMode, setPromptMode] = useState(
+    () =>
+      PROMPT_MODES.find(
+        (m) => m.id === new URLSearchParams(location.search).get("mode"),
+      )?.id || "omen",
+  );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const promptText = useMemo(
@@ -79,8 +94,31 @@ export default function App() {
     if (typeof window === "undefined") {
       return "";
     }
-    return buildShareUrl(cards, window.location);
-  }, [cards]);
+    return DECK_KEYS.every((k) =>
+      BASE_DECKS[k].some((c) => c.id === cards[k].id),
+    )
+      ? buildShareUrl(cards, window.location, promptMode)
+      : "";
+  }, [cards, promptMode]);
+  function build(starter) {
+    const chosen = starter
+      ? Object.fromEntries(
+          DECK_KEYS.map((k, i) => [
+            k,
+            BASE_DECKS[k].find((c) => c.id === starter[i + 1]),
+          ]),
+        )
+      : cards;
+    store.save(
+      createWorld(
+        chosen,
+        starter ? formatPromptText(chosen, "story") : promptText,
+        starter,
+      ),
+    );
+    go(true);
+    window.scrollTo(0, 0);
+  }
 
   useEffect(() => {
     setCards((current) => reconcileCards(current, combinedDecks));
@@ -132,7 +170,8 @@ export default function App() {
       id: `${Date.now()}-${currentSignature}`,
       savedAt: new Date().toISOString(),
       signature: currentSignature,
-      cards: snapshotCards(cards),
+      cards,
+      promptMode,
       prompt: promptText,
     });
     setIsDrawerOpen(true);
@@ -150,6 +189,9 @@ export default function App() {
         }),
       );
       setCards(restored);
+      go(false);
+      dismiss(false);
+      setPromptMode(pull.promptMode || "omen");
       setLockedDecks({});
       setDrawCounts((counts) =>
         Object.fromEntries(DECK_KEYS.map((key) => [key, counts[key] + 1])),
@@ -167,6 +209,8 @@ export default function App() {
       }
 
       if (
+        page ||
+        event.target.closest?.("button,a") ||
         route !== "main" ||
         isDrawerOpen ||
         event.metaKey ||
@@ -191,62 +235,130 @@ export default function App() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleSavePull, handleShuffle, isDrawerOpen, promptText, route]);
+  }, [handleSavePull, handleShuffle, isDrawerOpen, promptText, route, page]);
 
+  const notice = !storageOK && (
+    <p role="alert">
+      Browser storage unavailable or full. Pulls or custom cards may be lost on
+      reload. Export your work first.
+    </p>
+  );
   if (route === "admin") {
     return (
-      <AdminView
-        customDecks={customDecks}
-        combinedDecks={combinedDecks}
-        onAddEntry={addCustomEntry}
-        onUpdateEntry={updateCustomEntry}
-        onDeleteEntry={deleteCustomEntry}
-        onImportEntries={importCustomEntries}
-        navigate={navigate}
-      />
+      <>
+        {notice}
+        <AdminView
+          customDecks={customDecks}
+          combinedDecks={combinedDecks}
+          onAddEntry={addCustomEntry}
+          onUpdateEntry={updateCustomEntry}
+          onDeleteEntry={deleteCustomEntry}
+          onImportEntries={importCustomEntries}
+          navigate={navigate}
+        />
+      </>
     );
   }
 
   return (
     <main className="app-shell">
       <Header
-        currentSaved={currentSaved}
-        savedCount={savedPulls.length}
-        allLocked={allLocked}
-        onShuffle={handleShuffle}
-        onSavePull={handleSavePull}
-        onOpenDrawer={() => setIsDrawerOpen(true)}
-        onOpenAdmin={() => navigate("/admin")}
+        page={page}
+        go={(next) => {
+          go(next);
+          if (next) store.select(null);
+        }}
+        count={store.worlds.length}
+        saved={savedPulls.length}
+        drawer={() => setIsDrawerOpen(true)}
+        admin={() => navigate("/admin")}
       />
+      {notice}
+      {store.warning && <p role="alert">{store.warning}</p>}
+      {page ? (
+        store.w ? (
+          <Editor
+            key={store.w.id}
+            w={store.w}
+            save={store.save}
+            back={() => store.select(null)}
+            warning={store.warning}
+          />
+        ) : (
+          <LibraryView store={store} build={() => build()} />
+        )
+      ) : (
+        <>
+          {missing && (
+            <p role="alert">
+              This link contains unavailable cards. Showing a new draw instead.{" "}
+              <button onClick={() => dismiss(false)}>Dismiss</button>
+            </p>
+          )}
+          <section className="row intro">
+            <div className="grow">
+              <small>Worldbuilding studio</small>
+              <h1>Draw a world</h1>
+              <p>
+                Lock the cards you like. Shuffle the rest or turn this draw into
+                a story.
+              </p>
+            </div>
+            <button onClick={handleSavePull}>
+              <Bookmark size={16} />
+              {currentSaved ? "Saved pull" : "Save pull"}
+            </button>
+            <button onClick={handleShuffle} disabled={allLocked}>
+              <Shuffle size={16} />
+              Shuffle
+            </button>
+            <button className="gold" onClick={() => build()}>
+              Build a world <ArrowRight size={17} />
+            </button>
+          </section>
+          <OracleStage
+            cards={cards}
+            drawCounts={drawCounts}
+            lockedDecks={lockedDecks}
+            onToggleLock={handleToggleLock}
+            onRerollCard={handleRerollCard}
+          />
 
-      <OracleStage
-        cards={cards}
-        drawCounts={drawCounts}
-        lockedDecks={lockedDecks}
-        onToggleLock={handleToggleLock}
-        onRerollCard={handleRerollCard}
-      />
+          <PromptBlock
+            cards={cards}
+            promptMode={promptMode}
+            promptText={promptText}
+            shareUrl={shareUrl}
+            onChangeMode={setPromptMode}
+          />
 
-      <PromptBlock
-        cards={cards}
-        promptMode={promptMode}
-        promptText={promptText}
-        shareUrl={shareUrl}
-        onChangeMode={setPromptMode}
-      />
-
-      <footer className="deck-count" aria-label="Deck size summary">
-        <div className="deck-count-stats">
-          <Sparkles size={15} aria-hidden="true" />
-          <span>Pantheons {combinedDecks.pantheon.length}</span>
-          <span>Figures {combinedDecks.figure.length}</span>
-          <span>Periods {combinedDecks.period.length}</span>
-          <span>Styles {combinedDecks.style.length}</span>
-        </div>
-        <p className="shortcut-hint">
-          <kbd>Space</kbd> shuffle · <kbd>S</kbd> save · <kbd>C</kbd> copy
-        </p>
-      </footer>
+          <section className="starters">
+            <small>Guided projects</small>
+            <h2>Start with a brief</h2>
+            <div>
+              {starters.map((s) => (
+                <button key={s[0]} onClick={() => build(s)}>
+                  <small>{s[0]} ↗</small>
+                  <strong>{s[5]}</strong>
+                  {s[6]}
+                </button>
+              ))}
+            </div>
+          </section>
+          <footer className="deck-count" aria-label="Deck size summary">
+            <div className="deck-count-stats">
+              <Sparkles size={15} aria-hidden="true" />
+              <span>Pantheons {combinedDecks.pantheon.length}</span>
+              <span>Figures {combinedDecks.figure.length}</span>
+              <span>Periods {combinedDecks.period.length}</span>
+              <span>Styles {combinedDecks.style.length}</span>
+            </div>
+            <p className="shortcut-hint">
+              <kbd>Space</kbd> shuffle · <kbd>S</kbd> save · <kbd>C</kbd> copy
+            </p>
+          </footer>
+        </>
+      )}
 
       <span className="sr-only" aria-live="polite">
         {promptText}
